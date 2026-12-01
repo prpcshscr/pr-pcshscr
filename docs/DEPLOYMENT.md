@@ -35,6 +35,13 @@ npm test
 npm run push
 ```
 
+## 3.1 ทางเลือก: ติดตั้งแบบคัดลอก-วาง (ไม่ใช้ clasp)
+```powershell
+npm run bundle
+```
+ได้โฟลเดอร์ `deploy/` (ไม่ถูกส่งขึ้น Git): `Code.gs` (รวมทุกไฟล์ .gs ตามลำดับที่ถูกต้อง), `index.html`, `login.html`, `appsscript.json`
+และขั้นตอนใน `deploy/ติดตั้ง.txt` — วางทั้ง 4 ไฟล์ในโปรเจกต์ Apps Script แล้วทำข้อ 4–7 ด้านล่างต่อ
+
 ## 4. ตั้งค่า Script Properties
 Apps Script Editor → Project Settings → Script Properties
 

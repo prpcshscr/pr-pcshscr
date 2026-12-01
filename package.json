@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node scripts/build.js",
     "validate": "node scripts/validate.js",
+    "bundle": "node scripts/bundle.js",
     "test": "node tests/run-node.js",
     "push": "npm run build && clasp push",
     "deploy:test": "npm run build && clasp push && clasp version \"test build\""
