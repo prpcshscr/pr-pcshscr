@@ -11,7 +11,7 @@
  * google.script.run is shimmed to call the api* functions asynchronously with JSON-cloned args/results,
  * which mimics the HTML Service boundary. Test users/fixtures come from tests/fixtures/ui-seed.js.
  */
-const GS = ['Config.gs', 'Utils.gs', 'ErrorHandler.gs', 'AIService.gs', 'AdminService.gs', 'ApprovalService.gs', 'AssignmentService.gs', 'AuditService.gs', 'Auth.gs', 'Authorization.gs', 'BackupService.gs',
+const GS = ['Config.gs', 'Utils.gs', 'ErrorHandler.gs', 'AIService.gs', 'AdminService.gs', 'ApiGateway.gs', 'ApprovalService.gs', 'AssignmentService.gs', 'AuditService.gs', 'Auth.gs', 'Authorization.gs', 'BackupService.gs',
   'Code.gs', 'ContentService.gs', 'Database.gs', 'DiagnosticsService.gs', 'DriveService.gs', 'MediaService.gs', 'NewsService.gs', 'NotificationService.gs', 'Prompts.gs', 'PublishingService.gs', 'QueueService.gs', 'ReportService.gs', 'Repository.gs', 'ReviewService.gs',
   'SLAService.gs', 'Setup.gs', 'UserService.gs', 'Validation.gs', 'WorkflowService.gs'];
 const get = async (p) => { const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) throw new Error(p); return r.text(); };

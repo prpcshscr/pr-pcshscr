@@ -19,6 +19,7 @@ npm test
 ```powershell
 npm run build
 ```
+GitHub Pages frontend with real Google Sheets/Drive data: see DEPLOYMENT.md §7.1.
 Then follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (Thai): Script Properties → `runSetup` → deploy → **verify identity on the real deployment**.
 
 Volume test: `node tests/perf/volume.js 10000`. Without Node, open `tests/run-browser.html` (tests) or `tests/ui-harness.html` (UI with test data) through any static server at the

@@ -36,7 +36,7 @@ function freshSystem() {
   installGasMocks(G_);
   AUTH_MEMO_ = null; PERM_MEMO_ = null; SETTINGS_MEMO_ = null;
   DB_STATE_ = { ss: null, tables: {} }; LOCK_STATE_ = { held: false };
-  REQUEST_CTX_ = { requestId: null };
+  REQUEST_CTX_ = { requestId: null, verifiedEmail: '' };
   MOCK.props.ADMIN_EMAIL = OWNER;
   MOCK.props.ALLOWED_DOMAINS = 'school.ac.th';
   MOCK.activeEmail = OWNER;

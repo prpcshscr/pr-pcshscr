@@ -45,6 +45,13 @@ Browser (HTML Service iframe)                       Google Apps Script (V8, Exec
 | Reports | `ReportService.gs` (dashboard, 5 report kinds, CSV/XLSX/PDF export) |
 | Administration | `AdminService.gs` (reference data, role-permission matrix, backup list), `UserService.gs` (users, settings) |
 
+## Two ways to serve the frontend
+| Mode | Frontend | Transport | Identity |
+|---|---|---|---|
+| HTML Service | Apps Script `/exec` (doGet) | `google.script.run` | `Session.getActiveUser()` (Workspace domain deployment) |
+| GitHub Pages | `app/` on github.io | `fetch` POST → `doPost` (ApiGateway.gs) | Google ID token verified on the server |
+Both call the same `api*` functions, so RBAC, workflow, validation and data rules are identical.
+
 ## Request lifecycle
 1. The client calls `google.script.run.apiX(args)`.
 2. `handle_()` assigns a request id → `Auth_currentUser_()` (Session.getActiveUser email → domain allowlist → USERS row → roles)

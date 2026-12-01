@@ -18,6 +18,9 @@ function installGasMocks(g) {
       getDataAsString: function () { return typeof bytes === 'string' ? bytes : String.fromCharCode.apply(null, bytes); },
       setName: function (n) { this.name = n; return this; }, getName: function () { return this.name; } }; },
     sleep: function () {},
+    DigestAlgorithm: { SHA_256: 'SHA_256' },
+    computeDigest: function (alg, s) { var h = 2166136261, out = []; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } for (var k = 0; k < 32; k++) { h = Math.imul(h ^ k, 2654435761) >>> 0; out.push((h & 0xff) > 127 ? (h & 0xff) - 256 : (h & 0xff)); } return out; },
+    base64EncodeWebSafe: function (bytes) { return g.Utilities.base64Encode(bytes).replace(/\+/g, '-').replace(/\//g, '_'); },
     formatDate: function (d) { return new Date(d).toISOString().replace(/[-:]/g, '').replace('T', '-').substring(0, 15); }
   };
 
@@ -162,10 +165,11 @@ function installGasMocks(g) {
     getService: function () { return { getUrl: function () { return 'https://script.google.com/a/macros/school/s/test/exec'; } }; }
   };
   g.HtmlService = { createHtmlOutput: function (html) { MOCK.lastHtml = html; return { getBlob: function () { return { getAs: function (mime) { return g.Utilities.newBlob('%PDF-mock ' + html.length, mime, 'out.pdf'); } }; } }; } };
+  g.ContentService = { MimeType: { JSON: 'application/json' }, createTextOutput: function (s) { var o = { content: s, mime: 'text/plain', setMimeType: function (m) { o.mime = m; return o; }, getContent: function () { return o.content; } }; return o; } };
   g.MailApp = { sendEmail: function (o) { MOCK.mails.push(o); }, getRemainingDailyQuota: function () { return 1500 - MOCK.mails.length; } };
   /** UrlFetchApp: records requests; MOCK.fetchHandler(req) returns {code, body}. Records whether the script lock was held. */
   g.UrlFetchApp = { fetch: function (url, opts) {
-    var req = { url: url, opts: opts, payload: JSON.parse(opts.payload || '{}'), lockHeld: MOCK.lockHeld };
+    var req = { url: url, opts: opts, payload: typeof opts.payload === 'object' ? opts.payload : JSON.parse(opts.payload || '{}'), lockHeld: MOCK.lockHeld };
     MOCK.fetches.push(req);
     var r = MOCK.fetchHandler ? MOCK.fetchHandler(req) : { code: 500, body: '{}' };
     return { getResponseCode: function () { return r.code; }, getContentText: function () { return typeof r.body === 'string' ? r.body : JSON.stringify(r.body); },

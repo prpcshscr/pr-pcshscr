@@ -79,6 +79,26 @@ Deploy → New deployment → Web app → Execute as: **Me** → Who has access:
 3. เปิดด้วยบัญชีที่ไม่ได้ลงทะเบียน → ต้องเห็นหน้า "ไม่สามารถเข้าสู่ระบบได้"
 หากข้อ 2 แสดงอีเมลว่างหรือเป็นของเจ้าของ **ห้ามใช้งานจริง** ให้ดู SECURITY.md (Fallback: Google Identity token)
 
+## 7.1 โหมด GitHub Pages (หน้าเว็บบน github.io + ข้อมูลจริงใน Google Sheets/Drive)
+หน้าเว็บ `app/` บน GitHub Pages เรียก Apps Script Web App ผ่าน `doPost` (ApiGateway.gs) และยืนยันตัวตนด้วย Google Sign-In
+ข้อมูลทั้งหมดยังอยู่ใน Google Sheets / Drive ของโรงเรียน (ไม่มีข้อมูลเก็บบน GitHub)
+
+1. **สร้าง OAuth Client ID** — https://console.cloud.google.com/apis/credentials (ใช้บัญชีโรงเรียน)
+   - OAuth consent screen: User type **Internal** (เฉพาะบัญชีในโดเมนโรงเรียน — แนะนำ)
+   - Create credentials → OAuth client ID → Application type **Web application**
+   - Authorized JavaScript origins: `https://prpcshscr.github.io` (และ `http://localhost:8765` ถ้าจะทดสอบในเครื่อง)
+   - คัดลอก Client ID (ลงท้าย `.apps.googleusercontent.com`) — ค่านี้ไม่ใช่ความลับ
+2. **Script Properties** เพิ่ม `GOOGLE_CLIENT_ID` = Client ID ข้างบน
+3. **app/config.js** ใส่ `googleClientId` = Client ID เดียวกัน และ `hostedDomain` = โดเมนโรงเรียน แล้ว commit + push
+4. **Deploy Web App**: Execute as **Me** · Who has access: **Anyone**
+   (จำเป็นสำหรับโหมดนี้ — ทุกคำขอต้องมี Google ID token ที่ Server ตรวจสอบ issuer, audience, วันหมดอายุ, email_verified,
+   โดเมน และรายชื่อใน USERS ก่อนเข้าถึงข้อมูลใด ๆ)
+5. **GitHub Pages**: Settings → Pages → Deploy from a branch → `master` / `(root)`
+6. เปิด `https://prpcshscr.github.io/pr-pcshscr/app/` → เข้าสู่ระบบด้วย Google → ต้องเห็นชื่อของตนเอง
+   ทดสอบด้วยบัญชีที่สองและบัญชีนอกโดเมน (ต้องถูกปฏิเสธ)
+
+หมายเหตุ: เมื่อ Deploy แบบ "Anyone" หน้า `/exec` ของ Apps Script เอง (HTML Service) จะระบุตัวผู้ใช้ไม่ได้ ให้ใช้หน้า GitHub Pages เป็นหน้าหลัก
+
 ## 8. Backup & Recovery
 - Trigger `trigger_dailyBackup` คัดลอก Spreadsheet ไปที่ `04_BACKUPS/Database` ทุกวัน ตรวจสอบว่าไฟล์สำรองเปิดได้และมีทุก Sheet
   บันทึก `last_backup_at`, `last_backup_result` ใน SYSTEM_SETTINGS และเก็บตามจำนวน `backup_retention_count` (ไฟล์เก่าย้ายไปถังขยะ)

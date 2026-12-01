@@ -149,6 +149,17 @@ organizer, teacher list, comment and NEED_INFO remark.
   literal text and create no elements.
 - The crawl also triggered the per-user rate limit (60 requests/min) — expected behaviour; the crawl lifts the limit for its own run only.
 
+## GitHub Pages mode (run 2026-12-01)
+- `npm test` → **92 / 92 passed** (7 new gateway tests): valid token → correct user and roles; missing / garbled / Google-rejected / wrong
+  audience / wrong issuer / expired / unverified-email tokens → AUTH_TOKEN; non-school domain → AUTH_DOMAIN; unregistered → AUTH_NOT_REGISTERED;
+  only `api*` reachable (setup, triggers, private functions, `eval`, `constructor` → NOT_FOUND); another user cannot read my news; token cache
+  keyed by hash; missing GOOGLE_CLIENT_ID → NOT_CONFIGURED; HTML Service mode unaffected.
+- `tests/pages-harness.html` (real `app/index.html` → fetch → real `doPost` → in-memory Sheets/Drive, simulated Google sign-in):
+  sign-in screen shown before any data call; teacher signs in → dashboard; draft → photo upload → submit `PR-2570-00005`; repeated submit returns
+  the same code; teacher blocked from admin API; coordinator receives the news and sees it in the inbox; unregistered and Gmail accounts get
+  the right message on the sign-in screen; an expired token sends the user back to sign-in and clears the stored token.
+- Not tested: real Google sign-in and tokeninfo, CORS behaviour of the real `/exec` endpoint from github.io — requires the OAuth client and deployment (DEPLOYMENT.md 7.1).
+
 ## Not yet tested (needs a real Apps Script deployment or later phases)
 - `Session.getActiveUser()` returning the visitor's email on the school's real Workspace deployment (DEPLOYMENT.md §7) — **must be done before production**.
 - Real Sheets/Drive quotas, Shared Drive folders, execution-time limits, real concurrent users and LockService contention.

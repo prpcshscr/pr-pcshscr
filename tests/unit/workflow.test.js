@@ -332,7 +332,7 @@ test('queue: failed jobs retry with backoff then FAIL after max attempts', funct
 });
 
 test('public API surface: only api*/doGet/run*/trigger_* are callable from the client', function () {
-  var allowed = /^(api[A-Z]\w*|doGet|runSetup|runMigrations|runVerifyInstallation|runDiagnostics|trigger_\w+|AppError)$/;
+  var allowed = /^(api[A-Z]\w*|doGet|doPost|runSetup|runMigrations|runVerifyInstallation|runDiagnostics|trigger_\w+|AppError)$/;
   var src = G_.__GAS_SOURCE__ || '';
   var re = /^function\s+([A-Za-z_$][\w$]*)\s*\(/gm, m, bad = [];
   while ((m = re.exec(src))) if (!m[1].endsWith('_') && !allowed.test(m[1])) bad.push(m[1]);

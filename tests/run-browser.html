@@ -4,10 +4,10 @@
 <body><h1>PR-PCSHSCR unit tests (browser runner)</h1><div id="out">running…</div>
 <script>
 // Browser runner: same files and order as tests/run-node.js. Serve the project root over HTTP.
-const GS = ['Config.gs', 'Utils.gs', 'ErrorHandler.gs', 'AIService.gs', 'AdminService.gs', 'ApprovalService.gs', 'AssignmentService.gs', 'AuditService.gs', 'Auth.gs', 'Authorization.gs', 'BackupService.gs',
+const GS = ['Config.gs', 'Utils.gs', 'ErrorHandler.gs', 'AIService.gs', 'AdminService.gs', 'ApiGateway.gs', 'ApprovalService.gs', 'AssignmentService.gs', 'AuditService.gs', 'Auth.gs', 'Authorization.gs', 'BackupService.gs',
   'Code.gs', 'ContentService.gs', 'Database.gs', 'DiagnosticsService.gs', 'DriveService.gs', 'MediaService.gs', 'NewsService.gs', 'NotificationService.gs', 'Prompts.gs', 'PublishingService.gs', 'QueueService.gs', 'ReportService.gs', 'Repository.gs', 'ReviewService.gs',
   'SLAService.gs', 'Setup.gs', 'UserService.gs', 'Validation.gs', 'WorkflowService.gs'];
-const TEST_FILES = ['utils.test.js', 'workflow.test.js', 'ai.test.js', 'phase5.test.js', 'phase6.test.js', 'phase7.test.js'];
+const TEST_FILES = ['utils.test.js', 'workflow.test.js', 'ai.test.js', 'phase5.test.js', 'phase6.test.js', 'phase7.test.js', 'gateway.test.js'];
 (async () => {
   const get = async (p) => { const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.text(); };
   const geval = eval; // indirect eval -> global scope, like Apps Script

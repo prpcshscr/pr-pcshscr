@@ -16,6 +16,7 @@ var ERR = {
   AUTH_DOMAIN: 'AUTH_DOMAIN',
   AUTH_NOT_REGISTERED: 'AUTH_NOT_REGISTERED',
   AUTH_SUSPENDED: 'AUTH_SUSPENDED',
+  AUTH_TOKEN: 'AUTH_TOKEN',
   FORBIDDEN: 'FORBIDDEN',
   NOT_FOUND: 'NOT_FOUND',
   VALIDATION: 'VALIDATION',
@@ -32,6 +33,7 @@ var ERR_TH = {
   AUTH_DOMAIN: 'บัญชีนี้ไม่ได้อยู่ในโดเมนที่ได้รับอนุญาต',
   AUTH_NOT_REGISTERED: 'บัญชีนี้ยังไม่ได้ลงทะเบียนในระบบ กรุณาติดต่อผู้ดูแลระบบ',
   AUTH_SUSPENDED: 'บัญชีนี้ถูกระงับการใช้งาน',
+  AUTH_TOKEN: 'กรุณาเข้าสู่ระบบด้วยบัญชี Google อีกครั้ง',
   FORBIDDEN: 'คุณไม่มีสิทธิ์ดำเนินการนี้',
   NOT_FOUND: 'ไม่พบข้อมูลที่ต้องการ',
   VALIDATION: 'ข้อมูลไม่ถูกต้องหรือไม่ครบถ้วน',
@@ -48,7 +50,7 @@ function fail_(code, message, details) {
 }
 
 /** Per-execution request context (Apps Script runs one request per execution). */
-var REQUEST_CTX_ = { requestId: null };
+var REQUEST_CTX_ = { requestId: null, verifiedEmail: '' };
 
 function currentRequestId_() {
   if (!REQUEST_CTX_.requestId) REQUEST_CTX_.requestId = uuid_();

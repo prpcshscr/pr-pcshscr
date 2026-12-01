@@ -68,12 +68,30 @@ function registerRoutes() {
   Router.add(/^#\/admin\/permissions$/, 'บทบาทและสิทธิ์', renderPermissions, { perm: ['user.manage'] });
 }
 
+let started = false;
 async function start() {
+  if (started) return;
+  // GitHub Pages mode: sign in with Google first (the server verifies the token on every call).
+  if (isPagesMode() && !PRAuth.token()) { PRAuth.showLogin('', start); return; }
   try {
-    const [boot, lookups] = await Promise.all([api('apiBootstrap'), api('apiLookups')]);
+    const boot = await api('apiBootstrap');
+    const lookups = await api('apiLookups');
     App.boot = boot; App.lookups = lookups;
   } catch (err) {
+    if (isPagesMode() && /^AUTH_/.test(err.code || '')) {
+      PRAuth.clear();
+      PRAuth.showLogin(err.code === 'AUTH_TOKEN' ? '' : err.message + ' — กรุณาเลือกบัญชีของโรงเรียน', start);
+      return;
+    }
     document.getElementById('view').innerHTML = errorState(err); refreshIcons(); return;
+  }
+  started = true;
+  if (isPagesMode()) {
+    const chip = document.querySelector('.user-chip');
+    const out = document.createElement('button');
+    out.className = 'btn btn-sm btn-ghost'; out.title = 'ออกจากระบบ'; out.setAttribute('aria-label', 'ออกจากระบบ');
+    out.innerHTML = icon('log-out'); out.addEventListener('click', () => PRAuth.signOut());
+    chip.appendChild(out);
   }
   const u = App.boot.user;
   document.getElementById('userName').textContent = u.full_name || u.email;

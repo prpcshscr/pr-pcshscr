@@ -11,7 +11,7 @@ const path = require('path');
 const vm = require('vm');
 
 const SRC = path.resolve(__dirname, '..', 'src');
-const ALLOWED_PUBLIC = /^(api[A-Z]\w*|doGet|runSetup|runMigrations|runVerifyInstallation|runDiagnostics|trigger_\w+|AppError)$/;
+const ALLOWED_PUBLIC = /^(api[A-Z]\w*|doGet|doPost|runSetup|runMigrations|runVerifyInstallation|runDiagnostics|trigger_\w+|AppError)$/;
 let failed = false;
 
 for (const f of fs.readdirSync(SRC).filter((x) => x.endsWith('.gs'))) {

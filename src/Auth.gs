@@ -10,6 +10,8 @@
 var AUTH_MEMO_ = null;
 
 function Auth_activeEmail_() {
+  // GitHub Pages mode: identity comes from a Google ID token verified by ApiGateway.gs (doPost) for THIS request only.
+  if (REQUEST_CTX_.verifiedEmail) return REQUEST_CTX_.verifiedEmail;
   var email = '';
   try { email = Session.getActiveUser().getEmail(); } catch (e) { email = ''; }
   return String(email || '').trim().toLowerCase();

@@ -3,8 +3,81 @@
 
 const App = { boot: null, lookups: null, routes: [], current: null };
 
-/** Promise wrapper around google.script.run. Server returns {ok, data} | {ok:false, error}. */
+/** True when the app is hosted outside Apps Script (GitHub Pages) and talks to the Web App JSON API. */
+function isPagesMode() { return !!(window.PR_CONFIG && window.PR_CONFIG.apiUrl); }
+
+/**
+ * Google sign-in for GitHub Pages mode (Google Identity Services). The ID token is kept in sessionStorage
+ * only (cleared when the tab closes) and verified by the server on every request; it is never trusted here.
+ */
+const PRAuth = {
+  KEY: 'pr_idt',
+  token() {
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(this.KEY) || 'null');
+      return raw && raw.exp * 1000 > Date.now() + 60000 ? raw.token : null;
+    } catch (e) { return null; }
+  },
+  set(token) {
+    let exp = 0;
+    try { exp = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp; } catch (e) { exp = Math.floor(Date.now() / 1000) + 3000; }
+    sessionStorage.setItem(this.KEY, JSON.stringify({ token, exp }));
+  },
+  clear() { sessionStorage.removeItem(this.KEY); },
+  signOut() {
+    this.clear();
+    if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+    location.hash = ''; location.reload();
+  },
+  /** Full-screen sign-in. onSignedIn() runs after a credential is received. */
+  showLogin(message, onSignedIn) {
+    const cfg = window.PR_CONFIG || {};
+    let box = document.getElementById('prLogin');
+    if (!box) { box = document.createElement('div'); box.id = 'prLogin'; document.body.appendChild(box); }
+    box.className = 'login-overlay';
+    box.innerHTML = `<div class="card login-card"><div class="brand-title" style="font-size:28px;color:var(--navy)">PR-<span style="color:var(--orange)">PCSHSCR</span></div>
+      <p style="margin:4px 0 0;font-weight:600">Smart Public Relations Management System</p>
+      <p class="muted" style="margin:4px 0 20px">โรงเรียนวิทยาศาสตร์จุฬาภรณราชวิทยาลัย เชียงราย</p>
+      ${message ? `<div class="alert alert-warn" role="alert">${esc(message)}</div>` : ''}
+      ${cfg.googleClientId ? '<div id="gsiButton" style="display:flex;justify-content:center;min-height:44px"></div>'
+        : '<div class="alert alert-error">ผู้ดูแลระบบยังไม่ได้ตั้งค่า Google Client ID (app/config.js)</div>'}
+      <p class="small muted" style="margin-top:16px">เข้าสู่ระบบด้วยบัญชี Google ของโรงเรียนที่ได้รับอนุญาตเท่านั้น</p></div>`;
+    if (!cfg.googleClientId) return;
+    const init = () => {
+      if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(init, 200); return; }
+      google.accounts.id.initialize({
+        client_id: cfg.googleClientId,
+        auto_select: true,
+        hd: cfg.hostedDomain || undefined,
+        callback: (resp) => { PRAuth.set(resp.credential); box.remove(); onSignedIn(); }
+      });
+      google.accounts.id.renderButton(document.getElementById('gsiButton'), { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'th' });
+      google.accounts.id.prompt();
+    };
+    init();
+  }
+};
+
+/** Pages mode transport: POST to the Apps Script Web App (text/plain → no CORS preflight). */
+async function apiFetch(name, args) {
+  const token = PRAuth.token();
+  if (!token) throw { code: 'AUTH_TOKEN', message: 'กรุณาเข้าสู่ระบบด้วยบัญชี Google อีกครั้ง' };
+  let res;
+  try {
+    res = await fetch(window.PR_CONFIG.apiUrl, { method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: name, args, idToken: token }) });
+  } catch (e) { throw { code: 'NETWORK', message: 'การเชื่อมต่อขัดข้อง กรุณาลองใหม่' }; }
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (data && data.ok) return data.data;
+  const err = (data && data.error) || { code: 'INTERNAL', message: 'เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง (ตรวจสอบการ Deploy Web App)' };
+  if (err.code === 'AUTH_TOKEN') { PRAuth.clear(); PRAuth.showLogin(err.message, () => location.reload()); }
+  throw err;
+}
+
+/** Promise wrapper around google.script.run (or the JSON API in Pages mode). Server returns {ok, data} | {ok:false, error}. */
 function api(name, ...args) {
+  if (isPagesMode()) return apiFetch(name, args);
   return new Promise((resolve, reject) => {
     if (!window.google || !google.script) { reject({ code: 'OFFLINE', message: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้' }); return; }
     google.script.run

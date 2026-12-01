@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PR-PCSHSCR GitHub Pages mode harness (local only)</title>
+<style>html,body{margin:0;height:100%}#bar{font:13px system-ui;padding:6px 10px;background:#dbeafe}iframe{border:0;width:100%;height:calc(100% - 30px)}</style></head>
+<body>
+<div id="bar"><b>LOCAL PAGES-MODE HARNESS</b> — app/index.html → fetch → doPost → in-memory Sheets/Drive. Google sign-in is simulated.
+  Sign in as: <select id="who"><option>teacher@school.ac.th</option><option>coord@school.ac.th</option><option>owner@school.ac.th</option><option>stranger@school.ac.th</option><option>someone@gmail.com</option></select></div>
+<iframe id="app" title="app"></iframe>
+<script>
+/*
+ * Loads the GitHub Pages build (app/index.html) exactly as published, except:
+ *  - config.js is replaced by a test config (apiUrl = mock URL, test client id)
+ *  - window.fetch for that URL calls the REAL doPost() running here against in-memory mocks
+ *  - Google Identity Services is replaced by a fake button that issues a fake ID token for the selected email;
+ *    the mocked Google tokeninfo endpoint returns its claims, so the server-side token checks really run.
+ */
+const GS = ['Config.gs', 'Utils.gs', 'ErrorHandler.gs', 'AIService.gs', 'AdminService.gs', 'ApiGateway.gs', 'ApprovalService.gs', 'AssignmentService.gs', 'AuditService.gs', 'Auth.gs', 'Authorization.gs', 'BackupService.gs',
+  'Code.gs', 'ContentService.gs', 'Database.gs', 'DiagnosticsService.gs', 'DriveService.gs', 'MediaService.gs', 'NewsService.gs', 'NotificationService.gs', 'Prompts.gs', 'PublishingService.gs', 'QueueService.gs', 'ReportService.gs', 'Repository.gs', 'ReviewService.gs',
+  'SLAService.gs', 'Setup.gs', 'UserService.gs', 'Validation.gs', 'WorkflowService.gs'];
+const API_URL = 'https://script.google.com/macros/s/TEST/exec';
+const CLIENT_ID = 'test-client.apps.googleusercontent.com';
+const get = async (p) => { const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) throw new Error(p); return r.text(); };
+const geval = eval;
+window.__calls = [];
+
+window.__makeToken = (email, expSec) => {
+  const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  return b64({ alg: 'RS256' }) + '.' + b64({ iss: 'https://accounts.google.com', aud: CLIENT_ID, email, email_verified: 'true',
+    exp: Math.floor(Date.now() / 1000) + (expSec === undefined ? 3600 : expSec) }) + '.sig';
+};
+window.__gatewayFetch = (url, opts) => new Promise((resolve, reject) => {
+  if (url !== API_URL) { reject(new TypeError('blocked: ' + url)); return; }
+  queueMicrotask(() => {
+    AUTH_MEMO_ = null; PERM_MEMO_ = null; SETTINGS_MEMO_ = null; DB_STATE_.tables = {};
+    MOCK.activeEmail = ''; // no Apps Script session identity in this mode
+    const body = JSON.parse(opts.body);
+    window.__calls.push(body.fn);
+    const out = doPost({ postData: { contents: opts.body } });
+    resolve(new Response(out.getContent(), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  });
+});
+
+async function renderApp() {
+  let html = await get('../app/index.html');
+  const shim = `<script>
+    window.PR_CONFIG = { apiUrl: '${API_URL}', googleClientId: '${CLIENT_ID}', hostedDomain: 'school.ac.th' };
+    const realFetch = window.fetch;
+    window.fetch = (u, o) => (String(u) === '${API_URL}' ? parent.__gatewayFetch(String(u), o) : realFetch(u, o));
+    window.google = { accounts: { id: {
+      initialize(o) { window.__gsiCallback = o.callback; },
+      renderButton(el) { el.innerHTML = '<button class="btn btn-navy" id="fakeGsi">Sign in with Google (test)</button>';
+        el.querySelector('#fakeGsi').onclick = () => window.__gsiCallback({ credential: parent.__makeToken(parent.document.getElementById('who').value) }); },
+      prompt() {}, disableAutoSelect() {} } } };
+  <\/script>`;
+  html = html.replace('<script src="config.js"><' + '/script>', shim).replace(/<script src="https:\/\/accounts\.google\.com\/gsi\/client"[^>]*><\/script>/, '');
+  document.getElementById('app').srcdoc = html;
+}
+
+(async () => {
+  geval(await get('helpers/gas-mocks.js'));
+  geval((await Promise.all(GS.map((f) => get('../src/' + f)))).join('\n'));
+  geval(await get('helpers/harness.js'));
+  geval(await get('fixtures/ui-seed.js'));
+  seedUiFixtures();
+  MOCK.props.GOOGLE_CLIENT_ID = CLIENT_ID;
+  // Mocked Google tokeninfo endpoint (decodes the fake token's claims); keep the fake AI provider for other URLs.
+  const aiHandler = MOCK.fetchHandler;
+  MOCK.fetchHandler = (req) => {
+    if (req.url.indexOf('tokeninfo') < 0) return aiHandler(req);
+    const part = String(req.payload.id_token).split('.')[1];
+    return { code: 200, body: JSON.parse(decodeURIComponent(escape(atob(part.replace(/-/g, '+').replace(/_/g, '/'))))) };
+  };
+  try { sessionStorage.clear(); } catch (e) {}
+  document.getElementById('who').onchange = () => { sessionStorage.clear(); renderApp(); };
+  window.__ready = true;
+  renderApp();
+})();
+</script></body></html>

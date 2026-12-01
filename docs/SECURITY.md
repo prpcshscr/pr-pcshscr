@@ -8,8 +8,11 @@
 - **Must be verified on the real deployment** (see DEPLOYMENT.md step 7): sign in with a second domain account and confirm that
   account's email (not the owner's) appears in the header. If the school's Workspace settings hide the email, do not go to
   production; use the fallback below.
-- Fallback (not implemented): a Google Identity Services sign-in button that sends an ID token; the server verifies `iss`, `aud`
-  (OAuth client ID), `exp`, `email_verified` and the domain/allowlist. This is the documented alternative if `getActiveUser` is not reliable.
+- **GitHub Pages mode (implemented, `ApiGateway.gs`)**: the browser signs in with Google Identity Services and sends the ID token
+  with every `doPost` call. The server verifies it with Google's tokeninfo endpoint and checks `iss`, `aud` (= Script Property
+  `GOOGLE_CLIENT_ID`), `exp`, `email_verified` and the domain allowlist; then the normal USERS allowlist + RBAC apply. Verified tokens are
+  cached by SHA-256 hash until shortly before expiry. Only `api*` functions are reachable. The token lives in `sessionStorage` (cleared
+  when the tab closes). `app/config.js` holds public values only (Web App URL, OAuth client id) — never keys or Sheet/Drive IDs.
 - Access checks run in order: allowed domain (`ALLOWED_DOMAINS`, fail-closed when empty) → registered in USERS → `is_active`.
 
 ## Authorization
