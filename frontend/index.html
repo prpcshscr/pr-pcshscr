@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+  <!-- @include styles/app.css -->
+</head>
+<body>
+  <a href="#view" class="sr-only">ข้ามไปยังเนื้อหา</a>
+  <div class="app">
+    <aside class="sidebar" aria-label="เมนูหลัก">
+      <div class="brand">
+        <div class="brand-title">PR-<span>PCSHSCR</span></div>
+        <div class="brand-sub">Smart Public Relations Management System<br>โรงเรียนวิทยาศาสตร์จุฬาภรณราชวิทยาลัย เชียงราย</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="btn btn-ghost menu-btn" aria-label="เปิดเมนู"><i data-lucide="menu"></i></button>
+        <div class="breadcrumb" id="crumb">PR-PCSHSCR</div>
+        <span class="badge b-orange" id="envBadge"></span>
+        <div class="spacer"></div>
+        <a class="btn btn-ghost" href="#/notifications" aria-label="การแจ้งเตือน"><i data-lucide="bell"></i><span class="badge-count unread-count" style="display:none">0</span></a>
+        <div class="user-chip"><div class="avatar" id="avatar" aria-hidden="true"></div><div class="who"><div id="userName" style="font-weight:600"></div><div id="userRole" class="small muted"></div></div></div>
+      </header>
+      <main class="content" id="view" tabindex="-1"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></main>
+    </div>
+  </div>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <!-- @include scripts/core.js -->
+  <!-- @include scripts/user-pages.js -->
+  <!-- @include scripts/admin-pages.js -->
+  <!-- @include scripts/content-pages.js -->
+  <!-- @include scripts/media-pages.js -->
+  <!-- @include scripts/report-pages.js -->
+  <!-- @include scripts/app.js -->
+</body>
+</html>

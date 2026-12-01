@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- @include styles/app.css -->
+</head>
+<body style="display:grid;place-items:center;min-height:100vh;background:linear-gradient(135deg,#102350,#1b3270)">
+  <main class="card" style="max-width:460px;width:92%;text-align:center;padding:36px">
+    <div class="brand-title" style="font-size:28px;color:#102350">PR-<span style="color:#F18521">PCSHSCR</span></div>
+    <p style="margin:4px 0 0;font-weight:600">Smart Public Relations Management System</p>
+    <p class="muted" style="margin:4px 0 24px"><?= schoolName ?></p>
+    <div class="alert alert-warn" role="alert" style="text-align:left"><div><b>ไม่สามารถเข้าสู่ระบบได้</b><br><?= message ?></div></div>
+    <p class="small muted">กรุณาเข้าสู่ระบบด้วยบัญชี Google Workspace ของโรงเรียนที่ได้รับอนุญาต<br>หากต้องการสิทธิ์เข้าใช้งาน กรุณาติดต่อผู้ดูแลระบบ (รหัส: <?= code ?>)</p>
+    <a class="btn btn-navy" href="https://accounts.google.com/AccountChooser" target="_top">เปลี่ยนบัญชี Google</a>
+  </main>
+</body>
+</html>

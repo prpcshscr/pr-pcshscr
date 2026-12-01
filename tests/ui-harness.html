@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PR-PCSHSCR UI harness (local only)</title>
+<style>html,body{margin:0;height:100%}#bar{font:13px system-ui;padding:6px 10px;background:#fef3c7;display:flex;gap:8px;align-items:center}iframe{border:0;width:100%;height:calc(100% - 34px)}</style></head>
+<body>
+<div id="bar"><b>LOCAL UI HARNESS — in-memory test data, not production.</b> Sign in as:
+  <select id="who"></select></div>
+<iframe id="app" title="app"></iframe>
+<script>
+/*
+ * Renders frontend/index.html against the REAL src/*.gs code running in this page with in-memory mocks.
+ * google.script.run is shimmed to call the api* functions asynchronously with JSON-cloned args/results,
+ * which mimics the HTML Service boundary. Test users/fixtures come from tests/fixtures/ui-seed.js.
+ */
+const GS = ['Config.gs', 'Utils.gs', 'ErrorHandler.gs', 'AIService.gs', 'AdminService.gs', 'ApprovalService.gs', 'AssignmentService.gs', 'AuditService.gs', 'Auth.gs', 'Authorization.gs', 'BackupService.gs',
+  'Code.gs', 'ContentService.gs', 'Database.gs', 'DiagnosticsService.gs', 'DriveService.gs', 'MediaService.gs', 'NewsService.gs', 'NotificationService.gs', 'Prompts.gs', 'PublishingService.gs', 'QueueService.gs', 'ReportService.gs', 'Repository.gs', 'ReviewService.gs',
+  'SLAService.gs', 'Setup.gs', 'UserService.gs', 'Validation.gs', 'WorkflowService.gs'];
+const get = async (p) => { const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) throw new Error(p); return r.text(); };
+const geval = eval;
+
+/** Async boundary like google.script.run, via MessageChannel (not throttled when the tab is in the background). */
+const tickQueue = [];
+const tickChannel = new MessageChannel();
+tickChannel.port1.onmessage = () => { const fn = tickQueue.shift(); if (fn) fn(); };
+function nextTick(fn) { tickQueue.push(fn); tickChannel.port2.postMessage(0); }
+window.nextTick = nextTick;
+/** Resolves when the app iframe has finished bootstrapping. */
+window.appReady = () => new Promise((resolve) => {
+  const check = () => { const w = document.getElementById('app').contentWindow; if (w && w.App && w.App.boot && w.document.getElementById('nav').children.length) resolve(w); else nextTick(check); };
+  check();
+});
+
+function makeRunner() {
+  const make = (ok, fail) => new Proxy({}, {
+    get(_, name) {
+      if (name === 'withSuccessHandler') return (fn) => make(fn, fail);
+      if (name === 'withFailureHandler') return (fn) => make(ok, fn);
+      return (...args) => nextTick(() => {
+        try {
+          if (!/^api[A-Z]/.test(name) || typeof window[name] !== 'function') throw new Error('Script function not found: ' + name);
+          AUTH_MEMO_ = null; PERM_MEMO_ = null; SETTINGS_MEMO_ = null; DB_STATE_.tables = {}; // new execution
+          const res = window[name](...JSON.parse(JSON.stringify(args)));
+          ok && ok(JSON.parse(JSON.stringify(res === undefined ? null : res)));
+        } catch (e) { fail && fail(e); }
+      });
+    }
+  });
+  return make(null, null);
+}
+window.__runner = () => makeRunner();
+
+async function renderApp() {
+  let html = await get('../frontend/index.html');
+  const parts = [...html.matchAll(/<!--\s*@include\s+([^\s]+)\s*-->/g)];
+  for (const m of parts) {
+    const body = await get('../frontend/' + m[1]);
+    html = html.replace(m[0], m[1].endsWith('.css') ? '<style>' + body + '</style>' : '<script>' + body + '<\/script>');
+  }
+  html = html.replace('<head>', '<head><script>window.google={script:{get run(){return parent.__runner();}}};<\/script>');
+  document.getElementById('app').srcdoc = html;
+}
+
+(async () => {
+  geval(await get('helpers/gas-mocks.js'));
+  geval((await Promise.all(GS.map((f) => get('../src/' + f)))).join('\n'));
+  geval(await get('helpers/harness.js'));
+  geval(await get('fixtures/ui-seed.js'));
+  geval(await get('ui-crawl.js'));
+  const users = seedUiFixtures();
+  const sel = document.getElementById('who');
+  sel.innerHTML = users.map((u) => `<option value="${u.email}">${u.label}</option>`).join('');
+  sel.value = new URLSearchParams(location.search).get('as') || users[0].email;
+  MOCK.activeEmail = sel.value;
+  sel.onchange = () => { MOCK.activeEmail = sel.value; renderApp(); };
+  renderApp();
+})();
+</script></body></html>

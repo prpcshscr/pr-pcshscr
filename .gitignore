@@ -1,0 +1,8 @@
+node_modules/
+.clasp.json
+.clasprc.json
+.env
+*.local.json
+dist/
+coverage/
+.claude/

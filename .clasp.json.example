@@ -1,0 +1,5 @@
+{
+  "scriptId": "<YOUR_APPS_SCRIPT_ID>",
+  "rootDir": "dist",
+  "filePushOrder": ["dist/Config.gs", "dist/Utils.gs", "dist/ErrorHandler.gs"]
+}

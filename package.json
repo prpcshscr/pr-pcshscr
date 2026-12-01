@@ -1,0 +1,17 @@
+{
+  "name": "pr-pcshscr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PR-PCSHSCR Smart Public Relations Management System (Google Apps Script)",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "validate": "node scripts/validate.js",
+    "test": "node tests/run-node.js",
+    "push": "npm run build && clasp push",
+    "deploy:test": "npm run build && clasp push && clasp version \"test build\""
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "@google/clasp": "^2.4.2"
+  }
+}
