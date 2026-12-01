@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PR-PCSHSCR — Smart Public Relations Management System (Demo)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; font-family: 'Noto Sans Thai', 'Sarabun', system-ui, sans-serif; background: #F5F7FA; color: #1f2937; }
+    header { background: #102350; color: #fff; padding: 40px 24px; text-align: center; }
+    header h1 { margin: 0; font-size: 30px; letter-spacing: .5px; }
+    header h1 span { color: #F18521; }
+    header p { margin: 8px 0 0; opacity: .85; }
+    main { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    a.card { display: block; background: #fff; border-radius: 14px; padding: 22px; text-decoration: none; color: inherit;
+      box-shadow: 0 1px 2px rgba(16,35,80,.06), 0 4px 16px rgba(16,35,80,.06); border-top: 4px solid #F18521; }
+    a.card:hover, a.card:focus-visible { box-shadow: 0 6px 24px rgba(16,35,80,.15); outline: none; }
+    a.card h2 { margin: 0 0 6px; color: #102350; font-size: 19px; }
+    a.card p { margin: 0; color: #6b7280; font-size: 14px; }
+    .note { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 20px; }
+    footer { text-align: center; color: #6b7280; font-size: 13px; padding-bottom: 30px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PR-<span>PCSHSCR</span></h1>
+    <p>Smart Public Relations Management System<br>ระบบบริหารจัดการข่าวประชาสัมพันธ์ โรงเรียนวิทยาศาสตร์จุฬาภรณราชวิทยาลัย เชียงราย</p>
+  </header>
+  <main>
+    <div class="note">หน้านี้เป็น <b>ตัวอย่าง (Demo)</b> ที่รันในเบราว์เซอร์ด้วยข้อมูลทดสอบสมมติ ไม่เชื่อมต่อ Google Sheets / Drive จริง
+      ข้อมูลที่แก้ไขจะหายเมื่อรีเฟรช · ระบบจริงติดตั้งบน Google Apps Script ภายในโดเมนโรงเรียน</div>
+    <div class="grid">
+      <a class="card" href="tests/ui-harness.html?as=teacher@school.ac.th">
+        <h2>ทดลองใช้งาน (Demo)</h2>
+        <p>เปิดระบบจริงพร้อมข้อมูลทดสอบ เปลี่ยนบทบาทได้ที่แถบด้านบน: ครู, ฝ่ายประสานงาน, ฝ่ายคิดรายละเอียดข่าว, ผลิตสื่อ, ตรวจสอบ, ผู้อนุมัติ, เผยแพร่, ผู้ดูแลระบบ</p>
+      </a>
+      <a class="card" href="docs/screenshots/">
+        <h2>ภาพหน้าจอทุกหน้า</h2>
+        <p>25 หน้า แยกตามบทบาท</p>
+      </a>
+      <a class="card" href="tests/run-browser.html">
+        <h2>ผลการทดสอบอัตโนมัติ</h2>
+        <p>รันชุดทดสอบทั้งหมดในเบราว์เซอร์ของคุณ</p>
+      </a>
+      <a class="card" href="https://github.com/prpcshscr/pr-pcshscr#readme">
+        <h2>Source code และเอกสาร</h2>
+        <p>README, คู่มือติดตั้ง, คู่มือผู้ใช้, สถาปัตยกรรม, ความปลอดภัย</p>
+      </a>
+    </div>
+  </main>
+  <footer>Google Apps Script · Google Sheets · Google Drive</footer>
+</body>
+</html>
