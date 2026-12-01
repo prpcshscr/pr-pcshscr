@@ -345,7 +345,7 @@ async function renderAudit(el) {
     const box = el.querySelector('#tbl');
     const page = await api('apiAuditList', state);
     box.innerHTML = page.items.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>เวลา</th><th>Action</th><th>Entity</th><th>Actor</th><th>ผล</th><th>รายละเอียด</th></tr></thead><tbody>
-      ${page.items.map((a) => `<tr><td>${fmtDateTime(a.timestamp)}</td><td>${esc(a.action)}</td><td class="small">${esc(a.entity_type)}<br>${esc(a.entity_id)}</td><td class="small">${esc(a.actor_id)}</td><td>${esc(a.result)}</td><td class="small">${esc(a.sanitized_detail)}</td></tr>`).join('')}</tbody></table></div>${pagerHtml(page)}`
+      ${page.items.map((a) => `<tr><td>${fmtDateTime(a.timestamp)}</td><td>${esc(a.action)}</td><td class="small">${esc(a.entity_type)}<br>${esc(a.entity_id)}</td><td class="small">${esc(a.actor_name || a.actor_id)}</td><td>${esc(a.result)}</td><td class="small">${esc(a.sanitized_detail)}</td></tr>`).join('')}</tbody></table></div>${pagerHtml(page)}`
       : emptyState('ยังไม่มีบันทึก', 'scroll-text');
     refreshIcons();
     box.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => { state.page = Number(b.dataset.page); load(); }));

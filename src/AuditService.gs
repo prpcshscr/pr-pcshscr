@@ -30,5 +30,8 @@ function Audit_list_(user, query) {
     if (q.entityId && r.entity_id !== q.entityId) return false;
     return true;
   });
-  return Repo_paginate_(rows, q.page, q.pageSize || 50, 'timestamp', 'desc');
+  var page = Repo_paginate_(rows, q.page, q.pageSize || 50, 'timestamp', 'desc');
+  var names = Users_nameMap_();
+  page.items = page.items.map(function (r) { var o = Repo_public_(r); o.actor_name = names[r.actor_id] || (r.actor_id === 'SYSTEM' ? 'ระบบ' : r.actor_id); return o; });
+  return page;
 }

@@ -50,7 +50,7 @@ function registerRoutes() {
   Router.add(/^#\/admin\/news$/, 'ข่าวทั้งหมด', (el) => renderInbox(el, [], 'all'), { perm: STAFF });
   Router.add(/^#\/admin\/board$/, 'Task Board', renderBoard, { perm: STAFF });
   Router.add(/^#\/admin\/calendar$/, 'PR Calendar', renderCalendar, { perm: STAFF });
-  Router.add(/^#\/admin\/users$/, 'ผู้ใช้งานและสิทธิ์', renderUsers, { perm: ['user.manage'] });
+  Router.add(/^#\/admin\/users$/, 'ผู้ใช้งาน', renderUsers, { perm: ['user.manage'] });
   Router.add(/^#\/admin\/settings$/, 'ตั้งค่าระบบ', renderSettings, { perm: ['settings.manage'] });
   Router.add(/^#\/admin\/audit$/, 'Audit Logs', renderAudit, { perm: ['audit.view'] });
   Router.add(/^#\/admin\/prompts$/, 'AI Prompt', renderPrompts, { perm: ['settings.manage'] });

@@ -46,7 +46,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card h2 { font-size: 16px; margin: 0 0 14px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
 .grid { display: grid; gap: 16px; }
 .grid > * { min-width: 0; } /* let grid items shrink below their content (long titles, tables) */
-.card { min-width: 0; overflow-wrap: anywhere; }
+.card { min-width: 0; overflow-wrap: break-word; }
+table.data code { white-space: nowrap; }
 .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -138,7 +139,7 @@ table.data tr.row-link:hover td { background: #fafbff; }
 .k-card.dragging { opacity: .5; }
 
 /* Calendar */
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .cal .dow { background: #fafbfc; padding: 6px; font-size: 12px; font-weight: 600; text-align: center; }
 .cal .day { background: #fff; min-height: 96px; padding: 4px 6px; font-size: 12px; }
 .cal .day.other { background: #fafafa; color: #9ca3af; }

@@ -33,6 +33,7 @@ test('redact_ removes emails and long tokens from logs', function () {
   var s = redact_('user a.b@school.ac.th key AIzaSyA1234567890123456789012345678901234');
   assert.ok(s.indexOf('@school') < 0, 'email removed');
   assert.ok(s.indexOf('AIza') < 0, 'token removed');
+  assert.ok(redact_('id 8106f0de-7024-45e5-b482-99f1614b72db').indexOf('8106f0de-7024-45e5-b482-99f1614b72db') >= 0, 'UUIDs are kept');
 });
 
 test('Validation_level_ thresholds', function () {

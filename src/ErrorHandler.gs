@@ -98,7 +98,7 @@ function errorEnvelope_(e, operation) {
 function redact_(text) {
   return String(text || '')
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]')
-    .replace(/[A-Za-z0-9_\-]{32,}/g, '[token]');
+    .replace(/[A-Za-z0-9_\-]{32,}/g, function (m) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(m) ? m : '[token]'; });
 }
 
 function logPerf_(operation, started, ok) {
